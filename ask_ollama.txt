@@ -1,0 +1,28 @@
+import requests
+
+def ask_ollama(prompt):
+
+    try:
+        response = requests.post(
+            "http://localhost:11434/api/generate",
+            json={
+                "model": "llama3:latest",
+                "prompt": prompt[:2000],  # VERY IMPORTANT LIMIT
+                "stream": False
+            },
+            timeout=60  # CRITICAL FIX
+        )
+
+        if response.status_code != 200:
+            return f"ERROR {response.status_code}: {response.text}"
+
+        return response.json().get("response", "No response field")
+
+    except requests.exceptions.Timeout:
+        return "ERROR: Ollama timeout (model too slow)"
+
+    except requests.exceptions.ConnectionError:
+        return "ERROR: Cannot connect to Ollama"
+
+    except Exception as e:
+        return f"ERROR: {str(e)}"
