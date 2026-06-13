@@ -1,21 +1,31 @@
-def evaluate_answer(question, answer):
+def improvement_plan_prompt(
+    resume_text,
+    role,
+    language
+):
 
     return f"""
-    Interview Question:
+You are an expert Career Coach.
 
-    {question}
+Target Role:
+{role}
 
-    Candidate Answer:
+Resume:
+{resume_text}
 
-    {answer}
+Respond ONLY in {language}.
 
-    Evaluate:
+Provide:
 
-    Score out of 10
+1. Missing Skills
 
-    Strengths
+2. Learning Roadmap
 
-    Weaknesses
+3. Recommended Projects
 
-    Better Sample Answer
-    """
+4. Certifications
+
+5. Interview Preparation Plan
+
+6. 30-Day Improvement Strategy
+"""

@@ -1,25 +1,29 @@
 def resume_analysis_prompt(resume_text, language):
 
     return f"""
-    Analyze this resume.
+You are an expert Resume Analyzer.
 
-    Resume:
-    {resume_text}
+Resume:
+{resume_text}
 
-    IMPORTANT:
-    Respond ONLY in {language} language.
+Respond ONLY in {language}.
 
-    Give:
+Give:
 
-    1. Candidate Summary
+1. Candidate Summary
 
-    2. Skills Found
+2. Skills Found
 
-    3. Strong Areas
+3. Strengths
 
-    4. Weak Areas
+4. Weaknesses
 
-    5. Career Level
-       (Beginner / Intermediate / Advanced)
+5. Career Level
+   (Beginner / Intermediate / Advanced)
 
-    """
+6. ATS Improvement Suggestions
+
+7. Resume Improvement Suggestions
+
+Keep response clear and professional.
+"""

@@ -1,18 +1,23 @@
-def question_prompt(
-    role,
-    resume_text
-):
+def question_prompt(role, resume_text):
 
     return f"""
+You are an expert interviewer.
 
-    You are an interviewer.
+Target Role:
+{role}
 
-    Job Role:
-    {role}
+Resume:
+{resume_text}
 
-    Resume:
-    {resume_text}
+Generate:
 
-    Generate 5 interview questions.
+1. 5 Technical Questions
 
-    """
+2. 5 HR Questions
+
+3. 5 Scenario Based Questions
+
+4. 3 Project Related Questions
+
+Do not provide answers.
+"""

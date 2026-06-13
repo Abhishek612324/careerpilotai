@@ -1,10 +1,12 @@
 import streamlit as st
-
 from ats import calculate_ats_score
 from utils import extract_text
 from ollama_helper import ask_ollama
+
 from resume_analyzer import resume_analysis_prompt
 from job_matcher import job_match_prompt
+from interview import question_prompt
+from improvement import improvement_plan_prompt
 
 # ---------------------------
 # PAGE CONFIG
@@ -64,63 +66,82 @@ if feature == "ATS Analyzer":
         st.text_area("Extracted Text", resume_text, height=300)
 
 # =========================================================
+# =========================================================
+# =========================================================
+# =========================================================
+# =========================================================
 # RESUME ANALYSIS
 # =========================================================
 elif feature == "Resume Analysis":
 
     st.header("AI Resume Analysis")
 
-    resume = st.file_uploader("Upload Resume (PDF)", type=["pdf"])
+    resume = st.file_uploader(
+        "Upload Resume (PDF)",
+        type=["pdf"],
+        key="resume_analysis"
+    )
 
     if resume is not None:
 
         resume_text = extract_text(resume)
 
+        st.subheader("Resume Preview")
+
+        st.text_area(
+            "Extracted Resume Text",
+            resume_text[:1000],
+            height=250
+        )
+
+        st.write("Resume Length:", len(resume_text))
+
         if st.button("Analyze Resume"):
 
-            st.write("DEBUG: before ollama")
+            st.write("Sending to Ollama...")
 
-            prompt = resume_analysis_prompt(resume_text[:3000], language)
+            result = ask_ollama(
+                "Say hello in one sentence"
+            )
 
-            result = ask_ollama(prompt)
+            st.write("Response received")
 
-            st.write("DEBUG: after ollama")
+            st.subheader("AI Analysis")
 
             st.write(result)
-
-# =========================================================
+#=========================================================
 # JOB SUGGESTIONS
 # =========================================================
 elif feature == "Job Suggestions":
 
     st.header("AI Job Suggestions")
 
-    resume = st.file_uploader("Upload Resume (PDF)", type=["pdf"])
+    resume = st.file_uploader(
+        "Upload Resume (PDF)",
+        type=["pdf"],
+        key="job_suggestions"
+    )
 
-    if resume is not None:
+    if resume:
+
+        resume_text = extract_text(resume)
+
+        st.write("Resume Length:", len(resume_text))
 
         if st.button("Suggest Jobs"):
 
-            st.write("STEP 1: resume uploaded")
+            with st.spinner("Finding jobs..."):
 
-            resume_text = extract_text(resume)
+                prompt = job_match_prompt(
+                    resume_text[:700],
+                    language
+                )
 
-            st.write("STEP 2: text extracted")
+                st.write("Prompt Size:", len(prompt))
 
-            st.write("Resume length:", len(resume_text))
+                result = ask_ollama(prompt)
 
-            resume_text = resume_text[:3000]  # prevent freeze
-
-            st.write("STEP 3: sending to Ollama")
-
-            prompt = job_match_prompt(resume_text, language)
-
-            result = ask_ollama(prompt)
-
-            st.write("STEP 4: response received")
-
-            st.write(result)
-
+                st.write(result)
 # =========================================================
 # INTERVIEW QUESTIONS
 # =========================================================
@@ -128,34 +149,30 @@ elif feature == "Interview Questions":
 
     st.header("Interview Questions Generator")
 
-    resume = st.file_uploader("Upload Resume (PDF)", type=["pdf"])
-    role = st.text_input("Enter Target Role")
+    resume = st.file_uploader(
+        "Upload Resume (PDF)",
+        type=["pdf"],
+        key="interview_questions"
+    )
 
-    if resume is not None and role:
+    role = st.text_input("Target Role")
+
+    if resume and role:
 
         resume_text = extract_text(resume)
 
         if st.button("Generate Questions"):
 
-            resume_text = resume_text[:3000]
+            with st.spinner("Generating Questions..."):
 
-            prompt = f"""
-You are an AI interviewer.
+                prompt = question_prompt(
+                    role,
+                    resume_text[:1500]
+                )
 
-Role: {role}
+                result = ask_ollama(prompt)
 
-Resume:
-{resume_text}
-
-Generate:
-- Technical questions
-- HR questions
-- Scenario-based questions
-"""
-
-            result = ask_ollama(prompt)
-
-            st.write(result)
+                st.write(result)
 
 # =========================================================
 # MOCK INTERVIEW
@@ -164,61 +181,53 @@ elif feature == "Mock Interview":
 
     st.header("AI Mock Interview")
 
-    resume = st.file_uploader("Upload Resume (PDF)", type=["pdf"])
-    role = st.text_input("Enter Target Role")
+    role = st.text_input("Target Role")
 
-    if resume is not None and role:
-
-        resume_text = extract_text(resume)[:3000]
+    if role:
 
         if st.button("Start Mock Interview"):
 
             prompt = f"""
-You are an AI interviewer.
+Act as an interviewer.
 
-Conduct a mock interview for role: {role}
+Role:
+{role}
 
-Resume:
-{resume_text}
-
-Ask questions and give feedback score (0-100).
+Ask 10 interview questions one by one.
 """
 
             result = ask_ollama(prompt)
 
             st.write(result)
-
 # =========================================================
 # IMPROVEMENT PLAN
 # =========================================================
 elif feature == "Improvement Plan":
 
-    st.header("Personalized Improvement Plan")
+    st.header("Improvement Plan")
 
-    resume = st.file_uploader("Upload Resume (PDF)", type=["pdf"])
+    resume = st.file_uploader(
+        "Upload Resume (PDF)",
+        type=["pdf"],
+        key="improvement"
+    )
+
     role = st.text_input("Target Role")
 
-    if resume is not None and role:
+    if resume and role:
 
-        resume_text = extract_text(resume)[:3000]
+        resume_text = extract_text(resume)
 
-        if st.button("Generate Improvement Plan"):
+        if st.button("Generate Plan"):
 
-            prompt = f"""
-You are a career coach AI.
+            with st.spinner("Generating Roadmap..."):
 
-Role: {role}
+                prompt = improvement_plan_prompt(
+                    resume_text[:1500],
+                    role,
+                    language
+                )
 
-Resume:
-{resume_text}
+                result = ask_ollama(prompt)
 
-Give:
-1. Skill gaps
-2. Learning roadmap
-3. Projects
-4. Interview preparation plan
-"""
-
-            result = ask_ollama(prompt)
-
-            st.write(result)
+                st.write(result)
